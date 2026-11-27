@@ -34,6 +34,11 @@ impl Deref for Dttm {
 impl From<NaiveDateTime> for Dttm {
     fn from(dt: NaiveDateTime) -> Self { Self(dt.trunc_subsecs(0)) }
 }
+impl From<NaiveDate> for Dttm {
+    fn from(date: NaiveDate) -> Self {
+        Dttm(date.and_hms_opt(0, 0, 1).unwrap()) 
+    }
+}
 
 impl FromStr for Dttm {
     type Err = String;
