@@ -1,7 +1,8 @@
 // normalizes date-usage: parsing, printing, et al
 
-use std::{ fmt, ops::Deref, str::FromStr };
-use chrono::{ NaiveDate, NaiveDateTime, Local, SubsecRound };
+use std::{ fmt, ops::{ Add, Deref, Sub }, str::FromStr };
+
+use chrono::{ NaiveDate, NaiveDateTime, Local, SubsecRound, TimeDelta };
 use serde::{ Deserialize, Serialize };
 
 use super::{ err_utils::{ ErrStr, err_or }, string_utils::s };
@@ -25,7 +26,8 @@ impl fmt::Display for Dttm {
     }
 }
 
-// Lets you call any NaiveDateTime method directly on Dttm (e.g., dt.year(), dt.date())
+// Lets you call any NaiveDateTime method directly on 
+// Dttm (e.g., dt.year(), dt.date())
 impl Deref for Dttm {
     type Target = NaiveDateTime;
     fn deref(&self) -> &Self::Target { &self.0 }
@@ -38,6 +40,16 @@ impl From<NaiveDate> for Dttm {
     fn from(date: NaiveDate) -> Self {
         Dttm(date.and_hms_opt(0, 0, 1).unwrap()) 
     }
+}
+
+impl From<Dttm> for String {
+    // Provided automatically by fmt::Display
+    fn from(dttm: Dttm) -> Self { dttm.to_string() }
+}
+
+impl TryFrom<String> for Dttm {
+    type Error = String;
+    fn try_from(s: String) -> ErrStr<Self> { parse_dttm(&s) }
 }
 
 impl FromStr for Dttm {
@@ -57,16 +69,18 @@ impl FromStr for Dttm {
     }
 }
 
-impl From<Dttm> for String {
-    // Provided automatically by fmt::Display
-    fn from(dttm: Dttm) -> Self { dttm.to_string() }
+impl Add<TimeDelta> for Dttm {
+    type Output = Self;
+
+    fn add(self, rhs: TimeDelta) -> Self::Output {
+        Dttm(self.0 + rhs)
+    }
 }
 
-impl TryFrom<String> for Dttm {
-    type Error = String;
-    fn try_from(s: String) -> ErrStr<Self> { parse_dttm(&s) }
+impl Sub for Dttm {
+    type Output = TimeDelta;
+    fn sub(self, rhs: Self) -> Self::Output { self.0 - rhs.0 }
 }
-
 
 fn dt_fmt() -> String { s("%Y-%m-%d") }
 
@@ -209,5 +223,12 @@ mod tests {
       let print_y = format!("{y}");
       assert_eq!(&print_y, dt);
       Ok(())
+   }
+
+
+   #[test] fn test_add_some_dttm() {
+      let now = now();
+      let later = now + TimeDelta::seconds(10);
+      assert!(later > now);
    }
 }
