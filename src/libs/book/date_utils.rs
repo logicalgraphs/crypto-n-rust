@@ -1,13 +1,16 @@
 // normalizes date-usage: parsing, printing, et al
 
-use std::{ fmt, ops::Deref, str::FromStr };
-use chrono::{ NaiveDate, NaiveDateTime, Local, SubsecRound };
+use std::{ fmt, ops::{ Add, Deref, Sub }, str::FromStr };
+
+use chrono::{ NaiveDate, NaiveDateTime, Local, SubsecRound, TimeDelta };
+use serde::{ Deserialize, Serialize };
 
 use super::{ err_utils::{ ErrStr, err_or }, string_utils::s };
 
 pub fn tm_fmt() -> String { s("%Y-%m-%d %H:%M:%S") }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[serde(into = "String", try_from = "String")]
 pub struct Dttm(NaiveDateTime);
 
 impl Dttm {
@@ -23,7 +26,8 @@ impl fmt::Display for Dttm {
     }
 }
 
-// Lets you call any NaiveDateTime method directly on Dttm (e.g., dt.year(), dt.date())
+// Lets you call any NaiveDateTime method directly on 
+// Dttm (e.g., dt.year(), dt.date())
 impl Deref for Dttm {
     type Target = NaiveDateTime;
     fn deref(&self) -> &Self::Target { &self.0 }
@@ -31,6 +35,21 @@ impl Deref for Dttm {
 
 impl From<NaiveDateTime> for Dttm {
     fn from(dt: NaiveDateTime) -> Self { Self(dt.trunc_subsecs(0)) }
+}
+impl From<NaiveDate> for Dttm {
+    fn from(date: NaiveDate) -> Self {
+        Dttm(date.and_hms_opt(0, 0, 1).unwrap()) 
+    }
+}
+
+impl From<Dttm> for String {
+    // Provided automatically by fmt::Display
+    fn from(dttm: Dttm) -> Self { dttm.to_string() }
+}
+
+impl TryFrom<String> for Dttm {
+    type Error = String;
+    fn try_from(s: String) -> ErrStr<Self> { parse_dttm(&s) }
 }
 
 impl FromStr for Dttm {
@@ -48,6 +67,19 @@ impl FromStr for Dttm {
            }
         }
     }
+}
+
+impl Add<TimeDelta> for Dttm {
+    type Output = Self;
+
+    fn add(self, rhs: TimeDelta) -> Self::Output {
+        Dttm(self.0 + rhs)
+    }
+}
+
+impl Sub for Dttm {
+    type Output = TimeDelta;
+    fn sub(self, rhs: Self) -> Self::Output { self.0 - rhs.0 }
 }
 
 fn dt_fmt() -> String { s("%Y-%m-%d") }
@@ -104,6 +136,10 @@ pub mod functional_tests {
       println!("Tomorrow is {}", tomorrow());
    });
    run!("now", { println!("The current date-time is {}", now()); });
+   run!("now_date", {
+      let today: NaiveDate = now().into_inner().into();
+      println!("Today from now() is {today}");
+   });
 }
 
 #[cfg(test)]
@@ -175,5 +211,24 @@ mod tests {
    #[test] fn fail_parse_dttm_bad_string() {
       let dttm = parse_dttm("adf");
       assert!(dttm.is_err());
+   }
+
+   #[test] fn test_print_date_only() -> ErrStr<()> {
+      let dt = "2026-11-27";
+      let x = parse_dttm(dt)?;
+      let print_x = format!("{x}");
+      assert!(print_x.contains(" "));
+      assert_eq!(print_x.len(), dt.len() + 9);
+      let y: NaiveDate = x.into_inner().into();
+      let print_y = format!("{y}");
+      assert_eq!(&print_y, dt);
+      Ok(())
+   }
+
+
+   #[test] fn test_add_some_dttm() {
+      let now = now();
+      let later = now + TimeDelta::seconds(10);
+      assert!(later > now);
    }
 }
