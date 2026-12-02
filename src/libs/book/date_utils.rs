@@ -71,15 +71,17 @@ impl FromStr for Dttm {
 
 impl Add<TimeDelta> for Dttm {
     type Output = Self;
-
-    fn add(self, rhs: TimeDelta) -> Self::Output {
-        Dttm(self.0 + rhs)
-    }
+    fn add(self, rhs: TimeDelta) -> Self::Output { Dttm(self.0 + rhs) }
 }
 
 impl Sub for Dttm {
     type Output = TimeDelta;
     fn sub(self, rhs: Self) -> Self::Output { self.0 - rhs.0 }
+}
+
+impl Sub<TimeDelta> for Dttm {
+    type Output = Self;
+    fn sub(self, rhs: TimeDelta) -> Self::Output { Dttm(self.0 - rhs) }
 }
 
 fn dt_fmt() -> String { s("%Y-%m-%d") }
@@ -225,10 +227,26 @@ mod tests {
       Ok(())
    }
 
-
    #[test] fn test_add_some_dttm() {
       let now = now();
       let later = now + TimeDelta::seconds(10);
       assert!(later > now);
+   }
+
+   #[test] fn test_sub_some_dttm() {
+      let tday = Dttm::from(today());
+      let yday = Dttm::from(yesterday());
+      let uno = tday - yday;
+      assert_eq!(1, uno.num_days());
+   }
+
+   #[test] fn test_sub_some_time() {
+      let tday = Dttm::from(today());
+      let ten_minutes = TimeDelta::minutes(10);
+      let yday = tday - ten_minutes;
+      let yday2 = Dttm::from(yesterday());
+      let yday3: NaiveDate = yday.into_inner().into();
+      let yday4: NaiveDate = yday2.into_inner().into();
+      assert_eq!(yday3, yday4);
    }
 }
