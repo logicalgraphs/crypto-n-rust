@@ -39,7 +39,8 @@ macro_rules! debug {
             ($fmt:expr) => {
                 if $enabled {
                     println!(
-                       concat!("\x1b[32m[{} {}::", $fn_name, ":{}]\x1b[0m ", $fmt),
+                       concat!("\x1b[32m[{} {}::", $fn_name,
+                               ":{}]\x1b[0m ", $fmt),
                        the_time(), module_path!(), line!()
                     );
                 }
@@ -47,7 +48,8 @@ macro_rules! debug {
             ($fmt:expr, $arg1:expr) => {
                 if $enabled {
                     println!(
-                       concat!("\x1b[32m[{} {}::", $fn_name, ":{}]\x1b[0m ", $fmt),
+                       concat!("\x1b[32m[{} {}::", $fn_name,
+                               ":{}]\x1b[0m ", $fmt),
                        the_time(), module_path!(), line!(),
                        $arg1
                     );
@@ -56,7 +58,8 @@ macro_rules! debug {
             ($fmt:expr, $arg1:expr, $arg2:expr) => {
                 if $enabled {
                     println!(
-                       concat!("\x1b[32m[{} {}::", $fn_name, ":{}]\x1b[0m ", $fmt),
+                       concat!("\x1b[32m[{} {}::", $fn_name,
+                               ":{}]\x1b[0m ", $fmt),
                        the_time(), module_path!(), line!(),
                        $arg1,
                        $arg2
@@ -66,7 +69,8 @@ macro_rules! debug {
             ($fmt:expr, $arg1:expr, $arg2:expr, $arg3:expr) => {
                 if $enabled {
                     println!(
-                       concat!("\x1b[32m[{} {}::", $fn_name, ":{}]\x1b[0m ", $fmt),
+                       concat!("\x1b[32m[{} {}::", $fn_name,
+                               ":{}]\x1b[0m ", $fmt),
                        the_time(), module_path!(), line!(),
                        $arg1,
                        $arg2,
@@ -74,6 +78,13 @@ macro_rules! debug {
                     );
                 }
             };
+        }
+        #[allow(unused_macros)]
+        macro_rules! spew {
+           // you must import csv_utils::{ CsvHeader, CsvWriter, List_csv }
+           ($hdr:expr, $rows:expr) => {
+              log!("{}:\n{}", $hdr, list_csv($rows, true));
+           }
         }
     };
 }
