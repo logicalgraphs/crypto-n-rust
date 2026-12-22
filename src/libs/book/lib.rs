@@ -86,6 +86,13 @@ macro_rules! debug {
               log!("{}:\n{}", $hdr, list_csv($rows, true));
            }
         }
+        #[allow(unused_macros)]
+        macro_rules! ser {
+           // import csv_utils::as_csv and be in an ErrStr-context
+           ($hdr:expr, $rows:expr) => {
+              log!("{}:\n{}", $hdr, as_csv($rows, true)?);
+           }
+        }
     };
 }
 
