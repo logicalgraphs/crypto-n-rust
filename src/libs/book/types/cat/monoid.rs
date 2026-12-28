@@ -30,8 +30,7 @@ mod tests {
    #[test] fn test_mconcat_any_false() {
       let all_false = vec![false, false, false, false];
       let any_falses: Vec<Any> = all_false.into_iter().map(Any::from).collect();
-      let expected = Any { val: false };
-      assert_eq!(expected, mconcat(&any_falses));
+      assert_eq!(Any::mempty(), mconcat(&any_falses));
    }
 
    #[test] fn test_mconcat_any_true() {
