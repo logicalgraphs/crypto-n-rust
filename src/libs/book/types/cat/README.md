@@ -11,5 +11,5 @@ object, or internal monoid, or algebra) (M, μ, η) in a monoidal category
 (𝒞, ⊗, I) is an object M together with two morphisms
 
 * `mappend`: μ: M ⊗ M → M called /multiplication/,
-* `mzero`: η: I → M called /unit/,
+* `mempty`: η: I → M called /unit/,
 
