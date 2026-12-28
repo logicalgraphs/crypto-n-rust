@@ -170,7 +170,7 @@ mod tests {
    fn test_dirs_files() {
       let ans = dirs_files(".");
       let (dirs, files) = &ans;
-      let n = 4;
+      let n = 5;
       assert_eq!(n, dirs.len(), "expected {n} directories for {dirs:?}");
       assert!(files.len() > 10);
    }
