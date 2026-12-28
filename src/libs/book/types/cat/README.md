@@ -10,6 +10,5 @@ types for 'abstract nonsense.'
 object, or internal monoid, or algebra) (M, μ, η) in a monoidal category 
 (𝒞, ⊗, I) is an object M together with two morphisms
 
-* `mappend`: μ: M ⊗ M → M called /multiplication/,
-* `mempty`: η: I → M called /unit/,
-
+* μ: M ⊗ M → M called /multiplication/ (here, `mappend`)
+* η: I → M called /unit/ (usually a `From`-impl from the `I`-type)
