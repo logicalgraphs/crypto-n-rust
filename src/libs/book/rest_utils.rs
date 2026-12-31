@@ -16,7 +16,9 @@ in the Cargo.toml-build-man&ifest
 
 /// a simple REST request-response
 pub async fn read_rest(endpoint: &str) -> ErrStr<String> {
-   let res = err_or(reqwest::get(endpoint).await, "https::GET")?;
+   let res =
+      err_or(reqwest::get(endpoint).await, 
+             &format!("Fail https::GET URL {endpoint}"))?;
    handle_response(res).await
 }
 
